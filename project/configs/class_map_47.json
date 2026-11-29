@@ -1,0 +1,347 @@
+{
+  "status": "verified",
+  "version": "realiad-10items-47-v1",
+  "classes": [
+    {
+      "id": 0,
+      "item": "button_battery",
+      "name": "button_battery/AK",
+      "kind": "defect",
+      "code": "AK"
+    },
+    {
+      "id": 1,
+      "item": "button_battery",
+      "name": "button_battery/CH",
+      "kind": "defect",
+      "code": "CH"
+    },
+    {
+      "id": 2,
+      "item": "button_battery",
+      "name": "button_battery/HS",
+      "kind": "defect",
+      "code": "HS"
+    },
+    {
+      "id": 3,
+      "item": "button_battery",
+      "name": "button_battery/ZW",
+      "kind": "defect",
+      "code": "ZW"
+    },
+    {
+      "id": 4,
+      "item": "fire_hood",
+      "name": "fire_hood/AK",
+      "kind": "defect",
+      "code": "AK"
+    },
+    {
+      "id": 5,
+      "item": "fire_hood",
+      "name": "fire_hood/HS",
+      "kind": "defect",
+      "code": "HS"
+    },
+    {
+      "id": 6,
+      "item": "fire_hood",
+      "name": "fire_hood/QS",
+      "kind": "defect",
+      "code": "QS"
+    },
+    {
+      "id": 7,
+      "item": "fire_hood",
+      "name": "fire_hood/ZW",
+      "kind": "defect",
+      "code": "ZW"
+    },
+    {
+      "id": 8,
+      "item": "mint",
+      "name": "mint/QS",
+      "kind": "defect",
+      "code": "QS"
+    },
+    {
+      "id": 9,
+      "item": "mint",
+      "name": "mint/YW",
+      "kind": "defect",
+      "code": "YW"
+    },
+    {
+      "id": 10,
+      "item": "mint",
+      "name": "mint/ZW",
+      "kind": "defect",
+      "code": "ZW"
+    },
+    {
+      "id": 11,
+      "item": "pcb",
+      "name": "pcb/HS",
+      "kind": "defect",
+      "code": "HS"
+    },
+    {
+      "id": 12,
+      "item": "pcb",
+      "name": "pcb/QS",
+      "kind": "defect",
+      "code": "QS"
+    },
+    {
+      "id": 13,
+      "item": "pcb",
+      "name": "pcb/YW",
+      "kind": "defect",
+      "code": "YW"
+    },
+    {
+      "id": 14,
+      "item": "pcb",
+      "name": "pcb/ZW",
+      "kind": "defect",
+      "code": "ZW"
+    },
+    {
+      "id": 15,
+      "item": "plastic_plug",
+      "name": "plastic_plug/AK",
+      "kind": "defect",
+      "code": "AK"
+    },
+    {
+      "id": 16,
+      "item": "plastic_plug",
+      "name": "plastic_plug/HS",
+      "kind": "defect",
+      "code": "HS"
+    },
+    {
+      "id": 17,
+      "item": "plastic_plug",
+      "name": "plastic_plug/QS",
+      "kind": "defect",
+      "code": "QS"
+    },
+    {
+      "id": 18,
+      "item": "plastic_plug",
+      "name": "plastic_plug/ZW",
+      "kind": "defect",
+      "code": "ZW"
+    },
+    {
+      "id": 19,
+      "item": "porcelain_doll",
+      "name": "porcelain_doll/CH",
+      "kind": "defect",
+      "code": "CH"
+    },
+    {
+      "id": 20,
+      "item": "porcelain_doll",
+      "name": "porcelain_doll/HS",
+      "kind": "defect",
+      "code": "HS"
+    },
+    {
+      "id": 21,
+      "item": "porcelain_doll",
+      "name": "porcelain_doll/ZW",
+      "kind": "defect",
+      "code": "ZW"
+    },
+    {
+      "id": 22,
+      "item": "toothbrush",
+      "name": "toothbrush/CH",
+      "kind": "defect",
+      "code": "CH"
+    },
+    {
+      "id": 23,
+      "item": "toothbrush",
+      "name": "toothbrush/QS",
+      "kind": "defect",
+      "code": "QS"
+    },
+    {
+      "id": 24,
+      "item": "toothbrush",
+      "name": "toothbrush/ZW",
+      "kind": "defect",
+      "code": "ZW"
+    },
+    {
+      "id": 25,
+      "item": "toy_brick",
+      "name": "toy_brick/AK",
+      "kind": "defect",
+      "code": "AK"
+    },
+    {
+      "id": 26,
+      "item": "toy_brick",
+      "name": "toy_brick/HS",
+      "kind": "defect",
+      "code": "HS"
+    },
+    {
+      "id": 27,
+      "item": "toy_brick",
+      "name": "toy_brick/QS",
+      "kind": "defect",
+      "code": "QS"
+    },
+    {
+      "id": 28,
+      "item": "toy_brick",
+      "name": "toy_brick/ZW",
+      "kind": "defect",
+      "code": "ZW"
+    },
+    {
+      "id": 29,
+      "item": "wooden_beads",
+      "name": "wooden_beads/AK",
+      "kind": "defect",
+      "code": "AK"
+    },
+    {
+      "id": 30,
+      "item": "wooden_beads",
+      "name": "wooden_beads/HS",
+      "kind": "defect",
+      "code": "HS"
+    },
+    {
+      "id": 31,
+      "item": "wooden_beads",
+      "name": "wooden_beads/QS",
+      "kind": "defect",
+      "code": "QS"
+    },
+    {
+      "id": 32,
+      "item": "wooden_beads",
+      "name": "wooden_beads/ZW",
+      "kind": "defect",
+      "code": "ZW"
+    },
+    {
+      "id": 33,
+      "item": "woodstick",
+      "name": "woodstick/AK",
+      "kind": "defect",
+      "code": "AK"
+    },
+    {
+      "id": 34,
+      "item": "woodstick",
+      "name": "woodstick/HS",
+      "kind": "defect",
+      "code": "HS"
+    },
+    {
+      "id": 35,
+      "item": "woodstick",
+      "name": "woodstick/QS",
+      "kind": "defect",
+      "code": "QS"
+    },
+    {
+      "id": 36,
+      "item": "woodstick",
+      "name": "woodstick/ZW",
+      "kind": "defect",
+      "code": "ZW"
+    },
+    {
+      "id": 37,
+      "item": "button_battery",
+      "name": "button_battery/OK",
+      "kind": "normal",
+      "code": "OK"
+    },
+    {
+      "id": 38,
+      "item": "fire_hood",
+      "name": "fire_hood/OK",
+      "kind": "normal",
+      "code": "OK"
+    },
+    {
+      "id": 39,
+      "item": "mint",
+      "name": "mint/OK",
+      "kind": "normal",
+      "code": "OK"
+    },
+    {
+      "id": 40,
+      "item": "pcb",
+      "name": "pcb/OK",
+      "kind": "normal",
+      "code": "OK"
+    },
+    {
+      "id": 41,
+      "item": "plastic_plug",
+      "name": "plastic_plug/OK",
+      "kind": "normal",
+      "code": "OK"
+    },
+    {
+      "id": 42,
+      "item": "porcelain_doll",
+      "name": "porcelain_doll/OK",
+      "kind": "normal",
+      "code": "OK"
+    },
+    {
+      "id": 43,
+      "item": "toothbrush",
+      "name": "toothbrush/OK",
+      "kind": "normal",
+      "code": "OK"
+    },
+    {
+      "id": 44,
+      "item": "toy_brick",
+      "name": "toy_brick/OK",
+      "kind": "normal",
+      "code": "OK"
+    },
+    {
+      "id": 45,
+      "item": "wooden_beads",
+      "name": "wooden_beads/OK",
+      "kind": "normal",
+      "code": "OK"
+    },
+    {
+      "id": 46,
+      "item": "woodstick",
+      "name": "woodstick/OK",
+      "kind": "normal",
+      "code": "OK"
+    }
+  ],
+  "item_ids": {
+    "button_battery": 0,
+    "fire_hood": 1,
+    "mint": 2,
+    "pcb": 3,
+    "plastic_plug": 4,
+    "porcelain_doll": 5,
+    "toothbrush": 6,
+    "toy_brick": 7,
+    "wooden_beads": 8,
+    "woodstick": 9
+  }
+}

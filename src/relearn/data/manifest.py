@@ -37,6 +37,10 @@ class Record:
     roi_xyxy: tuple | None = None
     roi_verified: bool = False
     annotations: tuple = ()
+    image_id: str = ""
+    annotation_status: str = ""
+    roi_review_required: bool = False
+    detection_target_review_required: bool = False
 
     @property
     def product_key(self):
@@ -101,7 +105,10 @@ class Manifest:
                         get("product_id"), view, split, product_label, image_label,
                         resolve_data_path(get("mask_path"), config) if get("mask_path") else None,
                         int(get("defect_class_id")) if get("defect_class_id") else None,
-                        roi, get("roi_verified").lower() in ("true", "1", "yes"), tuple(annotations)))
+                        roi, get("roi_verified").lower() in ("true", "1", "yes"), tuple(annotations),
+                        get("image_id"), get("annotation_status"),
+                        get("roi_review_required").lower() in ("true", "1", "yes"),
+                        get("detection_target_review_required").lower() in ("true", "1", "yes")))
                 except (ValueError, KeyError, TypeError) as exc:
                     raise ValueError(f"CSV {row_num}행: {exc}") from exc
         if not records:
@@ -112,12 +119,17 @@ class Manifest:
         errors, warnings = [], []
         groups = defaultdict(list)
         paths = set()
+        image_ids = set()
         for record in self.records:
             groups[record.product_key].append(record)
             path_key = os.path.normcase(str(record.image_path))
             if path_key in paths:
                 errors.append(f"중복 이미지 경로: {record.image_path}")
             paths.add(path_key)
+            if record.image_id:
+                if record.image_id in image_ids:
+                    errors.append(f"중복 image_id: {record.image_id}")
+                image_ids.add(record.image_id)
             if record.product_label == 0 and record.image_label == 1:
                 errors.append(f"{record.row}행: 정상 제품에 불량 시점 라벨")
             if record.image_label == -1 or record.product_label == -1:

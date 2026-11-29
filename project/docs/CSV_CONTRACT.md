@@ -15,7 +15,7 @@
 | product_label | 필수 | 제품 정상 0 / 불량 1 / UNKNOWN |
 | image_label | 필수 | 해당 시점 정상 0 / 불량 1 / UNKNOWN |
 | mask_path | 불량 Pixel 평가·마스크 BBox 시 필요 | 원본 마스크 경로, 없으면 빈칸 |
-| defect_class_id | 마스크 → BBox 시 필요 | 검증 사전의 불량 ID 0–110 |
+| defect_class_id | 마스크 → BBox 시 필요 | 검증 사전의 불량 ID 0–36 |
 | roi_xyxy | ROI crop·정상 BBox 생성 시 필요 | 원본 픽셀 [x1,y1,x2,y2] JSON |
 | roi_verified | ROI 사용 시 필요 | true / false |
 | annotations | 명시적 검출 박스가 있을 때 | `[{"class_id":0,"bbox":[10,20,30,40]}]` |
@@ -65,7 +65,7 @@ JSON 문자열의 쉼표·따옴표가 올바르게 처리됩니다. UTF-8 BOM�
 ```
 
 위 코드는 구조 예시로서 그대로 실행할 수 있는 완성 사전이 아닙니다.
-실제 파일은 불량 111개 ID 0–110 + 정상 30개 ID 111–140 전체 및 품목 ID 0–29를 포함해야 합니다.
+실제 파일은 불량 37개 ID 0–36 + 정상 10개 ID 37–46 전체 및 품목 ID 0–9를 포함해야 합니다.
 기존 검증 사전의 순서를 보존하며 모델마다 ID를 재번호화하지 않습니다.
 
 실제 CSV가 도착하면 헤더·분할·라벨·마스크·ROI와 사전의 저장 방식을 확인해 연결합니다.

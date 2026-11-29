@@ -24,6 +24,14 @@ class BaseAdapter(Dataset):
         image = torch.from_numpy(sample["image"].copy())
         return (image - image.new_tensor(self.mean)[:, None, None]) / image.new_tensor(self.std)[:, None, None]
 
+    @property
+    def class_count(self):
+        """Number of outputs defined by the shared vocabulary."""
+        if self.source.classes is None:
+            raise ValueError("class_map is required to configure model outputs")
+        classes = self.source.classes
+        return len(classes.classes) if self.task == "detection" else len(classes.item_ids)
+
     def item_id(self, sample):
         if self.source.classes is None:
             raise ValueError("품목 ID가 필요한 어댑터에는 기존 사전에서 검증한 class_map.item_ids가 필요합니다")
