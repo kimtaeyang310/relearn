@@ -22,7 +22,7 @@ class CSVImages:
         path = manifest.config.get("class_map")
         self.classes = ClassMap(path) if path else None
         if task == "detection" and self.classes is None:
-            raise ValueError("검출 어댑터에는 팀이 검증한 141클래스 사전이 필요합니다")
+            raise ValueError("검출 어댑터에는 팀이 검증한 47클래스 사전이 필요합니다")
         self.epoch = 0
 
     def set_epoch(self, epoch):
@@ -35,6 +35,12 @@ class CSVImages:
         record = self.records[index]
         if -1 in (record.product_label, record.image_label):
             raise ValueError(f"{record.row}행: UNKNOWN 샘플은 검토 완료 후 사용하세요")
+        if record.roi_review_required and self.manifest.config.get("crop_to_roi"):
+            raise ValueError(f"{record.image_id}: 공통 ROI 검토가 필요합니다")
+        if (self.task == "detection" and self.split != "train"
+                and record.detection_target_review_required
+                and not self.manifest.config.get("diagnostic_unverified_detection_targets", False)):
+            raise ValueError(f"{record.image_id}: 독립 평가용 정상 박스 검증이 필요합니다")
         with Image.open(record.image_path) as source:
             image = source.convert("RGB")
         mask_image = None
@@ -54,5 +60,8 @@ class CSVImages:
         return {"image": pixels, "mask": mask, "mask_valid": mask_image is not None or record.image_label == 0,
                 "boxes": boxes, "labels": labels, "image_label": record.image_label,
                 "product_label": record.product_label, "item": record.item, "product_id": record.product_id,
-                "view": record.view, "image_path": str(record.image_path), "row": record.row,
+                "view": record.view, "split": record.split, "image_id": record.image_id,
+                "annotation_status": record.annotation_status,
+                "detection_target_review_required": record.detection_target_review_required,
+                "image_path": str(record.image_path), "row": record.row,
                 "geometry": geometry.to_dict()}

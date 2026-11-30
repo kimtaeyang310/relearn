@@ -19,12 +19,12 @@ class CSVFixture(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        entries = [{"id": i, "name": f"test_defect_{i}", "item": f"item{i % 30}", "kind": "defect"}
-                   for i in range(111)]
-        entries += [{"id": 111 + i, "name": f"test_normal_{i}", "item": f"item{i}", "kind": "normal"}
-                    for i in range(30)]
+        entries = [{"id": i, "name": f"test_defect_{i}", "item": f"item{i % 10}", "kind": "defect"}
+                   for i in range(37)]
+        entries += [{"id": 37 + i, "name": f"test_normal_{i}", "item": f"item{i}", "kind": "normal"}
+                    for i in range(10)]
         dictionary = {"status": "verified", "version": "synthetic-test-only-v1", "classes": entries,
-                      "item_ids": {f"item{i}": i for i in range(30)}}
+                      "item_ids": {f"item{i}": i for i in range(10)}}
         self.map_path = self.root / "test_classes.json"
         self.map_path.write_text(json.dumps(dictionary), encoding="utf-8")
         self.rows = []
@@ -117,7 +117,7 @@ class GeometryLabelTests(CSVFixture):
         s = CSVImages(self.manifest(), "val", "detection")[0]
         self.assertEqual(s["product_label"], 1)
         self.assertEqual(s["image_label"], 0)
-        self.assertEqual(s["labels"].tolist(), [111])
+        self.assertEqual(s["labels"].tolist(), [37])
 
     def test_normal_roi_never_invented(self):
         self.rows[0]["roi_verified"] = "false"
@@ -148,7 +148,7 @@ class GeometryLabelTests(CSVFixture):
             if entry["kind"] == "normal":
                 entry["name"] = "normal"
         self.map_path.write_text(json.dumps(data))
-        self.assertEqual(len(ClassMap(self.map_path).normal_ids), 30)
+        self.assertEqual(len(ClassMap(self.map_path).normal_ids), 10)
 
     def test_unknown_labels_fail_before_batch_use(self):
         self.rows[10]["image_label"] = "UNKNOWN"
@@ -197,10 +197,10 @@ class AdapterTests(CSVFixture):
                         self.assertEqual(tuple(batch["image"].shape), (2, 3, 448, 448))
                     if model == "yolo11s":
                         self.assertEqual(str(batch["img"].dtype), "torch.uint8")
-                        self.assertTrue((batch["cls"] == 111).all() or split == "train")
+                        self.assertTrue((batch["cls"] == 37).all() or split == "train")
                     if model == "rtdetrv2_s":
                         self.assertEqual(tuple(batch[0].shape), (2, 3, 448, 448))
-                        self.assertTrue(set(batch[1][0]["labels"].tolist()) <= {0, 111})
+                        self.assertTrue(set(batch[1][0]["labels"].tolist()) <= {0, 37})
 
     def test_worker_spawn_picklability(self):
         from relearn.adapters import build_loader

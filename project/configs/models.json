@@ -51,7 +51,7 @@
     "upstream_config_candidate": "rtdetrv2_pytorch/configs/rtdetrv2/rtdetrv2_r18vd_120e_coco.yml",
     "adapter": "float image + target(normalized cxcywh, standard labels 0..140)",
     "model_integration": "pending_trainer_injection_and_small_variant_confirmation",
-    "notes": "RT-DETRv2 전용 구현 사용. 141클래스 및 remap_mscoco_category=false 필요. upstream random crop/flip/multiscale을 추가 적용하면 안 됨."
+    "notes": "RT-DETRv2 전용 구현 사용. 47클래스 및 remap_mscoco_category=false 필요. upstream random crop/flip/multiscale을 추가 적용하면 안 됨."
   },
   "yolo11s": {
     "name": "YOLO11s",
