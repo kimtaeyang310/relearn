@@ -1,5 +1,6 @@
 import torch
 from .common import BaseAdapter, detection_collate, normalized_cxcywh
+from relearn.data.transforms import Geometry
 
 
 class Adapter(BaseAdapter):
@@ -8,7 +9,15 @@ class Adapter(BaseAdapter):
     collate = staticmethod(detection_collate)
 
     def __getitem__(self, index):
-        s = self.source[index]
+        return self.encode(self.source[index])
+
+    def evaluation_sample(self, index):
+        sample = self.source[index]
+        image, target = self.encode(sample)
+        return image, target, Geometry(**sample["geometry"]), self.source.records[index]
+
+    @staticmethod
+    def encode(s):
         boxes = normalized_cxcywh(s["boxes"])
         target = {"boxes": boxes, "labels": torch.from_numpy(s["labels"].copy()),
                   "image_id": torch.tensor([s["row"]], dtype=torch.int64),

@@ -1,4 +1,5 @@
 import torch
+from relearn.data.transforms import Geometry
 from .common import BaseAdapter
 
 
@@ -11,3 +12,7 @@ class Adapter(BaseAdapter):
         return {"image": self.image(s), "mask": torch.from_numpy(s["mask"].copy()),
                 "mask_valid": s["mask_valid"], "label": s["image_label"],
                 "path": s["image_path"]}
+
+    def evaluation_sample(self, index):
+        sample = self.source[index]
+        return self.image(sample), self.source.records[index], Geometry(**sample["geometry"])
