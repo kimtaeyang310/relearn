@@ -131,7 +131,7 @@ class GeometryLabelTests(CSVFixture):
         s = CSVImages(self.manifest(), "val", "anomaly")[2]
         self.assertFalse(s["mask_valid"])
         from relearn.adapters import build_dataset
-        for model in ("hvq_trans", "dinomaly_small", "u_cat"):
+        for model in ("hvq_trans", "dinomaly_small", "mcdd"):
             with self.subTest(model=model), self.assertRaisesRegex(ValueError, "유효 마스크"):
                 build_dataset(model, self.manifest(), "val")[2]
 
@@ -193,7 +193,7 @@ class AdapterTests(CSVFixture):
                     loader = build_loader(model, self.manifest(), split, batch_size=2)
                     batch = next(iter(loader))
                     self.assertIsNotNone(batch)
-                    if model in ("hvq_trans", "u_cat"):
+                    if model in ("hvq_trans", "mcdd"):
                         self.assertEqual(tuple(batch["image"].shape), (2, 3, 448, 448))
                     if model == "yolo11s":
                         self.assertEqual(str(batch["img"].dtype), "torch.uint8")

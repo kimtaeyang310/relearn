@@ -1,6 +1,6 @@
 from importlib import import_module
 
-MODEL_NAMES = ("hvq_trans", "dinomaly_small", "u_cat", "rtdetrv2_s", "yolo11s", "ecf_yolov7_tiny")
+MODEL_NAMES = ("hvq_trans", "dinomaly_small", "mcdd", "rtdetrv2_s", "yolo11s", "ecf_yolov7_tiny")
 
 
 def build_dataset(model, manifest, split, augment=False):

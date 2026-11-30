@@ -16,12 +16,12 @@
 Small은 dinov2reg_vit_small_14로 설정합니다. 공식 스크립트의 기본 Base, 448 resize 후 392 crop은
 공통 실험 계약과 다르므로 실행기를 그대로 호출하지 않습니다. 본 어댑터는 448 letterbox를 제공합니다.
 
-## U-CAT (후보)
+## MCDD
 
-[저자 소속 기관 연구 페이지](https://research.knu.ac.kr/en/publications/a-unified-model-utilizing-comprehensive-adapted-tokenization-for-/)에서
-논문과 DOI 10.1109/TII.2026.3728535를 확인했습니다. 공식 공개 소스·학습 코드 주소는 현재 확인하지 못했습니다.
-공식 코드를 찾았다는 가정으로 URL이나 의존성을 만들지 않습니다. 공통 입력 dict는 임시 계약이고,
-실제 U-CAT 입력 API·정규화·가중치·Q1 게재 연도·8GB 실행은 확인 전입니다.
+[공식 저장소](https://github.com/ShawnQiuu/MCDD)는 논문 입력으로 256×256을 제시합니다.
+학습·평가 코드, 의존성 파일과 가중치는 공개 대기 중입니다.
+현재 어댑터는 프로젝트의 448 letterbox로 공통 CSV 입력만 검증합니다.
+공식 코드가 공개되면 커밋을 고정하고 입력 크기·정규화·의존성 및 Real-IAD 연결을 확인합니다.
 
 ## RT-DETRv2-S
 

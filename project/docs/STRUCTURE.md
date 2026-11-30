@@ -25,7 +25,7 @@ relearn/
 │       ├── registry.py
 │       ├── hvq_trans.py
 │       ├── dinomaly_small.py
-│       ├── u_cat.py                # 공식 구현 확인 전 임시 입력 계약
+│       ├── mcdd.py                # 공식 구현 확인 전 임시 입력 계약
 │       ├── rtdetrv2_s.py
 │       ├── yolo11s.py
 │       └── ecf_yolov7_tiny.py
@@ -45,7 +45,7 @@ relearn/
 │   │   ├── common.txt
 │   │   ├── hvq_trans.txt
 │   │   ├── dinomaly_small.txt
-│   │   ├── u_cat.txt
+│   │   ├── mcdd.txt
 │   │   ├── rtdetrv2_s.txt
 │   │   ├── yolo11s.txt
 │   │   ├── ecf_yolov7_tiny.txt
@@ -78,7 +78,7 @@ relearn/
 └── .venvs/                        # 숨김·Git 제외, Ubuntu에서 새로 생성
     ├── hvq_trans/
     ├── dinomaly_small/
-    ├── u_cat/
+    ├── mcdd/
     ├── rtdetrv2_s/
     ├── yolo11s/
     └── ecf_yolov7_tiny/

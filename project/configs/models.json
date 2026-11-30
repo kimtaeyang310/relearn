@@ -26,18 +26,18 @@
     "model_integration": "pending_small_encoder_and_fixed_448_recipe",
     "notes": "공식 Real-IAD 스크립트는 기본 Base 및 448 resize/392 crop. Small 인코더와 공통 448 crop-free 로더를 명시하며 공식 main은 아직 연결하지 않음."
   },
-  "u_cat": {
-    "name": "U-CAT",
+  "mcdd": {
+    "name": "MCDD",
     "task": "anomaly",
-    "selection": "candidate_unverified",
-    "upstream": null,
+    "selection": "candidate_code_pending",
+    "upstream": "https://github.com/ShawnQiuu/MCDD.git",
     "commit": null,
     "torch": "2.5.1",
     "torchvision": "0.20.1",
-    "requirements": "project/environments/u_cat.txt",
-    "adapter": "provisional dict(image,mask,label,item_id,path,mask_valid)",
-    "model_integration": "pending_official_source_and_contract",
-    "notes": "공식 소스·의존성·가중치 미확인. 환경은 입력 어댑터용 임시 기준이며 U-CAT 재현 환경으로 검증된 것이 아님."
+    "requirements": "project/environments/mcdd.txt",
+    "adapter": "provisional dict(image,mask,label,path)",
+    "model_integration": "pending_official_code_release",
+    "notes": "공식 README의 논문 입력은 256×256. 현재 448 입력과 Torch 버전은 공통 CSV 어댑터 검증용이며 공식 학습 의존성은 공개 대기 중."
   },
   "rtdetrv2_s": {
     "name": "RT-DETRv2-S",
