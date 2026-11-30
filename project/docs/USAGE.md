@@ -129,3 +129,66 @@ bash project/scripts/verify_ubuntu.sh hvq_trans
 좌표 역변환·마스크 정합성, 정상 ROI, 분할 누출 차단, 헤더 매핑을 검증합니다.
 팀의 실제 CSV가 도착하면 원본 경로·클래스 사전·ROI와 연결한 검증을 추가합니다.
 Ubuntu 실행 결과는 `workspace/artifacts/ubuntu/<model>/`에 저장합니다. Ubuntu 24.04에서 모델별 CPU 입력 검증을 수행했습니다. GPU 학습 검증은 별도입니다.
+
+## HVQ-Trans·Dinomaly-Small·YOLO11s 학습
+
+저장소 루트에서 README의 공통 CUDA 환경을 설치한 다음 `.venv/bin/python`을 사용합니다.
+학습을 시작하기 전에 WSL에서 `nvidia-smi`와 아래 CUDA 확인을 실행하세요.
+
+```bash
+.venv/bin/python -c 'import torch; print(torch.__version__); assert torch.cuda.is_available()'
+python3 project/scripts/fetch_upstreams.py --model hvq_trans
+python3 project/scripts/fetch_upstreams.py --model dinomaly_small
+```
+
+HVQ-Trans와 Dinomaly-Small은 각각 ImageNet EfficientNet-B4, DINOv2 Small/14 register 인코더
+가중치를 사용합니다. 첫 실행 시 공식 가중치가 캐시에 없으면 다운로드합니다. YOLO11s는
+47클래스 모델을 새로 초기화합니다.
+
+이상 탐지 모델은 실제 선정 CSV를 지정한 `project/configs/data.local.json`을 사용합니다.
+YOLO11s는 [47클래스 데이터 연결](COHORT_47.md)에서 만든 CSV와
+`project/configs/data.47.local.json`을 사용합니다. 아래 명령은 각각 한 모델을 학습합니다.
+
+```bash
+.venv/bin/python project/scripts/train.py --model hvq_trans \
+  --config project/configs/data.local.json --epochs 50 --batch-size 2
+.venv/bin/python project/scripts/train.py --model dinomaly_small \
+  --config project/configs/data.local.json --epochs 50 --batch-size 2
+.venv/bin/python project/scripts/train.py --model yolo11s \
+  --config project/configs/data.47.local.json --epochs 50 --batch-size 2
+```
+
+세 모델의 기본값은 50에포크와 배치 2입니다. 기본 장치는 `cuda:0`이고 정밀도는 FP32입니다.
+배치 2에서는 그래디언트를 8번 누적하므로 일반 업데이트당 16장입니다. 에포크 끝에 남은 샘플도 업데이트에
+포함합니다. 배치는 `--batch-size 1`, `2`, `4` 중 선택할 수 있으며 8GB VRAM 사용량은
+실제 실행에서 확인해야 합니다. `--check-data`를 추가하면 첫 입력 배치를 확인하고
+모델 생성 전에 종료합니다.
+
+학습 기록과 보존된 체크포인트는
+`workspace/runtime/training/<모델>-<실행시각>/`에 저장됩니다. `checkpoints.json`의 `latest`와 `best`에 보존된 파일명이 기록됩니다.
+최고 성능 체크포인트의 선택 지표는 YOLO11s의 검증 mAP50–95와 이상탐지 모델의 검증 제품 AUROC입니다. 동점이면 먼저 저장한 파일을 유지합니다. 테스트에는 `best` 파일명을 사용하세요.
+체크포인트에는 모델·옵티마이저·스케줄러 상태와 에포크별 학습 손실이 들어갑니다.
+매 에포크가 끝나면 Validation을 실행하고 `report.md`를 갱신합니다. 보고서에는 핵심
+Validation 지표 이력, 에포크별 전체·항목별 학습 손실, 학습률, 그래디언트 노름과 클리핑 횟수,
+학습·평가 시간, 처리량, 최대 할당 VRAM, 모델·데이터 규모가 포함됩니다. 배치 손실 그래프는
+첫·마지막 및 100배치 간격의 로그를 사용합니다. HVQ-Trans는 품목별 코드북 사용률도 기록합니다.
+
+- HVQ-Trans·Dinomaly-Small의 상세 평가는 이미지·제품별 AUROC/AP, Val 임계값 기반 판정
+  지표와 혼동행렬, 품목·시점별 성능, 픽셀 AUROC/AP/F1/Dice/IoU 및 AUPRO를 포함합니다.
+  픽셀 순위 지표는 448 입력과 4,096구간 히스토그램 기준의 근사치입니다.
+- YOLO11s의 상세 평가는 mAP50·mAP75·mAP50–95, 클래스·결함코드·품목·시점·객체 크기별 AP,
+  박스 판정 지표, 혼동행렬, 매칭 IoU와 이미지·제품 이상 판정 지표를 포함합니다. 독립 검증 대기
+  박스가 포함되면 진단용으로 표시하고, 대기 표시가 없는 이미지의 부분집합 결과를 함께 제공합니다.
+- 매 에포크의 `report.md`와 별도 Test의 `test_report.md`에 차트를 삽입합니다. PNG는 같은
+  실행 폴더의 `figures/val/` 또는 `figures/test/`에 저장합니다. 픽셀·크기별 AP 등 상세 평가가
+  필요한 차트는 마지막 Val과 별도 Val/Test 실행에서 추가됩니다.
+- 에포크별 검증 결과로 최고 성능 체크포인트를 선택합니다.
+
+Test는 별도로 실행합니다. 학습에 쓴 모델과 설정을 지정하고
+`--test-only "workspace/runtime/training/<실행 폴더>/<best에 기록된 파일명>"`에 실제 체크포인트 경로를
+넘깁니다. Test 성능 보고서 `test_report.md`는 체크포인트 폴더에 저장됩니다. 판정 기준은
+체크포인트에 저장된 Val 임계값을 적용하며, 없는 항목은 같은 체크포인트의 Val에서 산출합니다.
+
+기존 체크포인트의 상세 Validation만 계산하려면 `--val-only "<체크포인트 경로>"`를
+사용합니다. 기존 학습 보고서를 보존하고 `evaluation/epoch-<번호>/`에 새 보고서를 저장합니다.
+이전 실행에서 기록하지 않은 학습 계측은 체크포인트에서 복원할 수 없습니다.

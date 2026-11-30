@@ -4,11 +4,11 @@
 
 ```bash
 python project/scripts/prepare_cohort.py \
-  --cohort workspace/realiad_10items_30000_seed42.csv \
+  --cohort workspace/input/metadata/realiad_10items_30000_seed42.csv \
   --release outputs \
   --class-map project/configs/class_map_47.json \
   --output workspace/realiad_10items_30000_joined.csv
-cp project/configs/data.47.example.json project/configs/data.47.local.json
+cp -n project/configs/data.47.example.json project/configs/data.47.local.json
 ```
 
 로컬 설정의 data_root를 Real-IAD 원본 루트로 바꿉니다. 스크립트에 `--image-root`를 넘기면 검토 대상 ROI 이미지도 workspace 아래에 생성합니다. 모델 입력은 `Manifest.read(load_config(...))`와 `relearn.adapters.registry.build_loader(model, manifest, split, ...)`를 통해 연결합니다.
