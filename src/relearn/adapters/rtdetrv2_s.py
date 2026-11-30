@@ -14,7 +14,7 @@ class Adapter(BaseAdapter):
                   "image_id": torch.tensor([s["row"]], dtype=torch.int64),
                   "area": torch.from_numpy((s["boxes"][:, 2:] - s["boxes"][:, :2]).prod(1).copy()),
                   "iscrowd": torch.zeros(len(boxes), dtype=torch.int64),
-                  "orig_size": torch.tensor([s["geometry"]["original_width"], s["geometry"]["original_height"]]),
+                  "orig_size": torch.tensor([s["geometry"]["original_height"], s["geometry"]["original_width"]]),
                   "size": torch.tensor([448, 448])}
         # RT-DETRv2 upstream ToTensor scales to [0,1] and does not apply ImageNet normalization.
         return torch.from_numpy(s["image"].copy()), target

@@ -11,16 +11,16 @@ class ClassMap:
         entries = data["classes"]
         if data.get("status") != "verified" or not data.get("version"):
             raise ValueError("기존 검증 라벨에서 확정한 class_map(status=verified)이 필요합니다")
-        if len(entries) != 141 or {x["id"] for x in entries} != set(range(141)):
-            raise ValueError("class_map은 중복 없는 ID 0–140, 141개여야 합니다")
+        if len(entries) != 47 or {x["id"] for x in entries} != set(range(47)):
+            raise ValueError("class_map은 중복 없는 ID 0–46, 47개여야 합니다")
         self.classes = {entry["id"]: entry for entry in entries}
         self.item_ids = data["item_ids"]
-        if len(self.item_ids) != 30 or set(self.item_ids.values()) != set(range(30)):
-            raise ValueError("item_ids는 기존 품목 사전의 30개 품목 → 0–29 매핑이어야 합니다")
-        if len({(entry["item"], entry["name"], entry["kind"]) for entry in entries}) != 141:
+        if len(self.item_ids) != 10 or set(self.item_ids.values()) != set(range(10)):
+            raise ValueError("item_ids는 기존 품목 사전의 10개 품목 → 0–9 매핑이어야 합니다")
+        if len({(entry["item"], entry["name"], entry["kind"]) for entry in entries}) != 47:
             raise ValueError("같은 품목·종류 내 표준 클래스 이름이 중복되었습니다")
         for entry in entries:
-            expected = "defect" if entry["id"] < 111 else "normal"
+            expected = "defect" if entry["id"] < 37 else "normal"
             if entry["kind"] != expected or entry["item"] not in self.item_ids:
                 raise ValueError(f"class_map 종류·품목 불일치: {entry}")
         self.normal_ids = {}

@@ -74,6 +74,31 @@ cp -n project/configs/data.example.json project/configs/data.local.json
 
 `validate-csv` 결과에서 `"valid": true`와 분할별 장수를 확인하세요. `smoke`는 입력 배치의 형태와 자료형을 출력합니다. Val/Test 입력은 `--split val`, `--split test`로 각각 확인할 수 있습니다. 검출 모델은 클래스 사전과 함께 정상 제품의 검증된 ROI 또는 명시적 객체 라벨이 필요합니다. [모델별 실행 가이드](project/docs/USAGE.md)
 
+## 4. 10품목·47클래스 검출 데이터 준비
+
+YOLO11s, RT-DETRv2-S, ECF-YOLOv7-tiny의 검출 입력을 준비할 때는 선정 CSV와 `outputs/`의 원본 좌표 주석을 `image_id`로 연결합니다. 연결한 CSV와 `class_map_47.json`을 `data.47.local.json`에서 참조하도록 설정하세요. 평가에 사용할 정상 제품 박스는 검증 상태를 확인해야 합니다. [데이터 연결 명령과 검출 클래스 규격](project/docs/COHORT_47.md)
+
+## 5. 공통 CUDA 환경
+
+Ubuntu 24.04 / WSL의 Python 3.12와 `uv`를 사용합니다. 이 환경은 `requirements.txt`로 `.venv/`에 설치합니다. 위의 모델별 CPU 환경은 `uv.lock`으로 `.venvs/`에 설치하므로 두 환경을 함께 사용할 수 있습니다.
+
+```bash
+uv venv --python /usr/bin/python3 .venv
+uv pip install --python .venv/bin/python --index https://download.pytorch.org/whl/cu124 --index-strategy unsafe-best-match -r requirements.txt -e .
+uv pip check --python .venv/bin/python
+.venv/bin/python -m pytest -q
+```
+
+공통 환경은 PyTorch 2.5.1과 torchvision 0.20.1 CUDA 12.4 wheel을 사용합니다.
+모델마다 하나의 Python 프로세스로 실행하고, 공식 모델 소스의 requirements를 이 환경에 다시 설치하기 전에 충돌 여부를 확인합니다.
+기존 모델별 레시피는 공식 구버전 의존성 재현이 필요할 때 사용할 수 있습니다.
+MCDD 공식 의존성과 각 모델의 GPU 학습 스텝은 추가 검증이 필요합니다.
+
+선정 30,000장에는 원본 전체 프레임을 사용합니다. 공통 로더는 종횡비를 유지해 448×448로 리사이즈·패딩하고, 검출 박스는 원본 좌표에서 같은 변환을 적용합니다.
+
+PR #3에서는 공통 CUDA 환경으로 패키지 호환성 검사, 입력 테스트 19개, RTX 3070 CUDA 연산,
+YOLO11s 448 forward, RT-DETRv2 R18 448 forward(47클래스), HVQ-Trans 모듈 import를 확인했습니다.
+
 ## 추가 문서
 
 - [전체 구조](project/docs/STRUCTURE.md)
@@ -81,3 +106,4 @@ cp -n project/configs/data.example.json project/configs/data.local.json
 - [팀 메타데이터 CSV 연결 규격](project/docs/CSV_CONTRACT.md)
 - [구현·검증 상태](project/docs/IMPLEMENTATION_STATUS.md)
 - [공식 모델 소스 확인 사항](project/docs/UPSTREAM_STATUS.md)
+- [10품목·47클래스 공통 입력 준비](project/docs/COHORT_47.md)

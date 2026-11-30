@@ -16,3 +16,5 @@ dist/
 *.ckpt
 .env
 *.local.log
+
+/.venv/
