@@ -38,7 +38,11 @@ for model in "${models[@]}"; do
   mkdir -p -- "$report"
   printf '\n=== %s: 환경 검사 ===\n' "$model"
   "$interpreter" -m relearn.cli doctor | tee "$report/doctor.json"
-  "$interpreter" -m pip check 2>&1 | tee "$report/pip_check.log"
+  if "$interpreter" -m pip --version >/dev/null 2>&1; then
+    "$interpreter" -m pip check 2>&1 | tee "$report/pip_check.log"
+  else
+    uv pip check --python "$interpreter" 2>&1 | tee "$report/pip_check.log"
+  fi
   printf '\n=== %s: 합성 CSV 로더 검사 ===\n' "$model"
   "$interpreter" -m unittest discover -s "$PROJECT_ROOT/tests" -v 2>&1 | tee "$report/tests.log"
 done
