@@ -17,6 +17,9 @@ from torch import nn
 
 from relearn.adapters import build_loader
 from relearn.data import Manifest, load_config
+from training_storage import (
+    disk_stop, register_checkpoint, require_training_space, save_training_checkpoint,
+)
 from training_report import evaluate_split, write_report
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -189,16 +192,14 @@ def stop_nonfinite(output, epoch, batch, metric):
     raise FloatingPointError(message)
 
 
-def train(args, loader, device, manifest):
+def train(args, loader, device, manifest, output):
+    require_training_space(output, manifest.config, "startup")
+    output.mkdir(parents=True, exist_ok=False)
     model, loss_fn, labels = build_model(args.model, loader)
     model.to(device)
     parameters = [p for p in model.parameters() if p.requires_grad]
     updates_per_epoch = math.ceil(len(loader) / args.accumulate)
     optimizer, scheduler = optimizer_for(args.model, parameters, updates_per_epoch * args.epochs)
-    output = args.output or ROOT / "workspace/runtime/training" / (
-        f"{args.model}-{datetime.now():%Y%m%d-%H%M%S}"
-    )
-    output.mkdir(parents=True, exist_ok=False)
     settings = vars(args) | {"config": str(args.config.resolve()), "output": str(output),
                             "csv_sha256": manifest.digest, "labels": labels,
                             "precision": "fp32"}
@@ -207,11 +208,13 @@ def train(args, loader, device, manifest):
     settings["dataset_stats"] = dataset_stats(loader)
     (output / "settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
     print(f"{args.model}: {args.epochs} epochs, batch {args.batch_size}, "
-          f"accumulate {args.accumulate}, checkpoint {output / 'last.pt'}", flush=True)
+          f"accumulate {args.accumulate}, output {output}", flush=True)
 
     step = 0
     train_losses = []
     history = []
+    checkpoints = []
+    best = None
     run_start = perf_counter()
     track_usage = codebook_usage(model, labels, device) if args.model == "hvq_trans" else {}
     for epoch in range(1, args.epochs + 1):
@@ -282,24 +285,33 @@ def train(args, loader, device, manifest):
             torch.cuda.reset_peak_memory_stats(device)
         val_start = perf_counter()
         detailed = epoch == args.epochs
-        thresholds = {}
-        try:
-            metrics = evaluate_split(args.model, model, manifest, device, output, settings, "val", detailed=detailed)
-            thresholds = metrics["thresholds"]
-            row.update({"val seconds": perf_counter() - val_start,
-                        "run seconds": perf_counter() - run_start,
-                        "peak val MiB": torch.cuda.max_memory_allocated(device) / 2**20 if device.type == "cuda" else None,
-                        "validation": validation_summary(args.model, metrics)})
-        finally:
-            temporary = output / "last.tmp"
-            torch.save({"epoch": epoch, "step": step, "model": model.state_dict(),
-                        "optimizer": optimizer.state_dict(), "scheduler": scheduler.state_dict(),
-                        "settings": settings, "train_loss_by_epoch": train_losses,
-                        "history": history, "thresholds": thresholds}, temporary)
-            temporary.replace(output / "last.pt")
-        settings["model_stats"]["Checkpoint MiB"] = (output / "last.pt").stat().st_size / 2**20
+        require_training_space(output, manifest.config, "validation")
+        metrics = evaluate_split(args.model, model, manifest, device, output, settings, "val", detailed=detailed)
+        thresholds = metrics["thresholds"]
+        row.update({"val seconds": perf_counter() - val_start,
+                    "run seconds": perf_counter() - run_start,
+                    "peak val MiB": torch.cuda.max_memory_allocated(device) / 2**20 if device.type == "cuda" else None,
+                    "validation": validation_summary(args.model, metrics), "thresholds": thresholds})
+        metric_name = "mAP50-95" if args.model == "yolo11s" else "product AUROC"
+        score = row["validation"][metric_name]
+        checkpoint = output / f"epoch-{epoch:04d}.pt"
+        save_training_checkpoint(checkpoint, {
+            "epoch": epoch, "step": step, "model": model.state_dict(),
+            "optimizer": optimizer.state_dict(), "scheduler": scheduler.state_dict(),
+            "settings": settings, "train_loss_by_epoch": train_losses,
+            "history": history, "thresholds": thresholds,
+        }, manifest.config)
+        record = {"epoch": epoch, "step": step, "file": checkpoint.name,
+                  "validation": row["validation"], "thresholds": thresholds}
+        checkpoints.append(record)
+        if score is not None and math.isfinite(score) and (
+            best is None or score > best["validation"][metric_name]
+        ):
+            best = record
+        register_checkpoint(output, checkpoints, record, best, metric_name)
+        settings["model_stats"]["Checkpoint MiB"] = checkpoint.stat().st_size / 2**20
         write_report(args.model, manifest, output, settings, epoch, train_losses, "val", metrics,
-                     history=history)
+                     checkpoint.name, history=history)
 
 
 def main():
@@ -313,8 +325,8 @@ def main():
     parser.add_argument("--output", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check-data", action="store_true", help="Read a training batch and exit before model setup")
-    mode.add_argument("--test-only", type=Path, metavar="LAST_PT", help="Evaluate the Test split with a local checkpoint")
-    mode.add_argument("--val-only", type=Path, metavar="LAST_PT", help="Build a separate detailed validation report")
+    mode.add_argument("--test-only", type=Path, metavar="CHECKPOINT", help="Evaluate the Test split with a local checkpoint")
+    mode.add_argument("--val-only", type=Path, metavar="CHECKPOINT", help="Build a separate detailed validation report")
     args = parser.parse_args()
     if args.epochs < 1 or args.workers < 0:
         parser.error("--epochs >= 1 and --workers >= 0 required")
@@ -333,32 +345,46 @@ def main():
     if device.type == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA를 사용할 수 없습니다. CUDA PyTorch 환경에서 실행하고 torch.cuda.is_available()을 확인하세요.")
     checkpoint_path = args.test_only or args.val_only
+    output = args.output or ROOT / "workspace/runtime/training" / (
+        f"{args.model}-{datetime.now():%Y%m%d-%H%M%S}"
+    )
     if checkpoint_path:
-        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
-        settings = checkpoint["settings"]
-        if settings["model"] != args.model or settings["csv_sha256"] != manifest.digest:
-            parser.error("체크포인트와 모델 또는 CSV가 일치하지 않습니다.")
-        model, _, labels = build_model(args.model, loader)
-        if settings["labels"] != labels:
-            parser.error("체크포인트와 품목 또는 클래스 매핑이 일치하지 않습니다.")
-        model.load_state_dict(checkpoint["model"])
-        model.to(device)
-        split = "test" if args.test_only else "val"
-        output = checkpoint_path.parent if args.test_only else (
-            checkpoint_path.parent / "evaluation" / f"epoch-{checkpoint['epoch']}"
-        )
-        output.mkdir(parents=True, exist_ok=True)
-        thresholds = checkpoint.get("thresholds")
-        required_thresholds = {"image", "product", "box" if args.model == "yolo11s" else "pixel"}
-        if split == "test" and not required_thresholds.issubset(thresholds or {}):
-            # Older and intermediate checkpoints may lack thresholds from a detailed validation.
-            thresholds = evaluate_split(args.model, model, manifest, device, output, settings, "val")["thresholds"]
-        metrics = evaluate_split(args.model, model, manifest, device, output, settings, split, thresholds=thresholds)
-        write_report(args.model, manifest, output, settings, checkpoint["epoch"],
-                     checkpoint["train_loss_by_epoch"], split, metrics, checkpoint_path.name,
-                     history=checkpoint.get("history"))
-    else:
-        train(args, loader, device, manifest)
+        output = checkpoint_path.parent
+    try:
+        if checkpoint_path:
+            evaluate_checkpoint(args, loader, device, manifest, checkpoint_path, output, parser)
+        else:
+            train(args, loader, device, manifest, output)
+    except (OSError, RuntimeError) as error:
+        disk_stop(output, error)
+
+
+def evaluate_checkpoint(args, loader, device, manifest, checkpoint_path, output, parser):
+    require_training_space(output, manifest.config, "startup")
+    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    settings = checkpoint["settings"]
+    if settings["model"] != args.model or settings["csv_sha256"] != manifest.digest:
+        parser.error("체크포인트와 모델 또는 CSV가 일치하지 않습니다.")
+    model, _, labels = build_model(args.model, loader)
+    if settings["labels"] != labels:
+        parser.error("체크포인트와 품목 또는 클래스 매핑이 일치하지 않습니다.")
+    model.load_state_dict(checkpoint["model"])
+    model.to(device)
+    split = "test" if args.test_only else "val"
+    if split == "val":
+        output = output / "evaluation" / f"epoch-{checkpoint['epoch']}"
+    output.mkdir(parents=True, exist_ok=True)
+    thresholds = checkpoint.get("thresholds")
+    required_thresholds = {"image", "product", "box" if args.model == "yolo11s" else "pixel"}
+    if split == "test" and not required_thresholds.issubset(thresholds or {}):
+        # Older and intermediate checkpoints may lack thresholds from a detailed validation.
+        require_training_space(output, manifest.config, "validation")
+        thresholds = evaluate_split(args.model, model, manifest, device, output, settings, "val")["thresholds"]
+    require_training_space(output, manifest.config, f"{split} evaluation")
+    metrics = evaluate_split(args.model, model, manifest, device, output, settings, split, thresholds=thresholds)
+    write_report(args.model, manifest, output, settings, checkpoint["epoch"],
+                 checkpoint["train_loss_by_epoch"], split, metrics, checkpoint_path.name,
+                 history=checkpoint.get("history"))
 
 
 if __name__ == "__main__":

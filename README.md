@@ -180,7 +180,7 @@ python3 project/scripts/fetch_upstreams.py --model dinomaly_small
 아래는 HVQ-Trans 예시입니다. `checkpoint`를 실제 저장 경로로 바꾸세요. Dinomaly-Small은 `--model dinomaly_small`과 `data.local.json`, YOLO11s는 `--model yolo11s`와 `data.47.local.json`을 사용합니다.
 
 ```bash
-checkpoint='workspace/runtime/training/<실행 폴더>/last.pt'
+checkpoint='workspace/runtime/training/<실행 폴더>/<best에 기록된 파일명>'
 .venv/bin/python project/scripts/train.py --model hvq_trans \
   --config project/configs/data.local.json --test-only "$checkpoint"
 ```
@@ -191,7 +191,8 @@ checkpoint='workspace/runtime/training/<실행 폴더>/last.pt'
 
 | 파일 | 저장 시점과 내용 |
 |---|---|
-| `last.pt` | 매 에포크의 최신 모델·학습 상태 |
+| `checkpoints.json` | 최신 복구용(`latest`)과 최고 검증 성능용(`best`) 체크포인트 파일명 및 검증 기록 |
+| `epoch-NNNN.pt` | 위 두 역할에 해당하는 모델·학습 상태 (같은 에포크면 한 파일) |
 | `report.md` | 매 에포크의 학습 손실·속도·VRAM과 Validation 지표 이력 및 차트. 마지막 Val에서 픽셀 성능이나 박스 크기별 AP 같은 상세 차트도 추가 |
 | `test_report.md` | 별도 Test 명령이 끝난 뒤 생성되는 Test 지표와 차트 |
 
