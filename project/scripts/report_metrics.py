@@ -31,7 +31,7 @@ def binary_metrics(labels, scores, threshold=None, select_threshold=False):
         raise FloatingPointError("평가 점수에 NaN 또는 Inf가 있습니다")
     result = {"count": len(labels), "positives": int(labels.sum()), "AUROC": None, "AP": None}
     if labels.any() and not labels.all():
-        fpr, tpr, _ = roc_curve(labels, scores)
+        fpr, tpr, _ = roc_curve(labels, scores, drop_intermediate=False)
         precision, recall, candidates = precision_recall_curve(labels, scores)
         result.update(AUROC=float(roc_auc_score(labels, scores)), AP=float(average_precision_score(labels, scores)))
         result["Recall at FPR ≤ 1%"] = float(tpr[fpr <= 0.01].max())

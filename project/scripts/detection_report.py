@@ -57,7 +57,12 @@ def summarize_ap(rows):
                           np.concatenate([row["confidence"] for row in rows]),
                           np.concatenate([row["predictions"][:, 5] for row in rows]), targets)
     ap, ids = values[5:7]
-    return ap, ids, Counter(targets.astype(int)), values[7:11]
+    f1_by_confidence, grid, precision_by_recall = values[9:12]
+    # Ultralytics omits target classes without predictions from precision_by_recall.
+    mean_precision = np.zeros_like(grid)
+    if len(precision_by_recall):
+        mean_precision = precision_by_recall.sum(axis=0) / len(ids)
+    return ap, ids, Counter(targets.astype(int)), (grid, mean_precision, f1_by_confidence)
 
 
 def aggregate(ap):
@@ -141,7 +146,7 @@ def evaluate_detection(model, loader, device, output, classes, thresholds, valid
                          "matches": matches.cpu().numpy(), "iou": iou.cpu().numpy()})
 
     ap, ids, counts, curves = summarize_ap(rows)
-    p_curve, r_curve, f1_curve, confidences = curves
+    confidences, mean_precision, f1_curve = curves
     threshold = thresholds.get("box")
     if validation:
         eligible = np.flatnonzero(confidences >= .001)
@@ -177,7 +182,8 @@ def evaluate_detection(model, loader, device, output, classes, thresholds, valid
             fp, fn = int(matrix[:, i].sum()) - tp, int(matrix[i, :].sum()) - tp
             op = operating_point(tp, fp, 0, fn)
             entry.update({key: op[key] for key in ("TP", "FP", "FN", "Precision", "Recall", "F1")})
-    result["curves"] = {"Precision–Recall": (r_curve.mean(0)[::-1], p_curve.mean(0)[::-1]),
+    # The library uses the same 0–1 grid for recall and confidence.
+    result["curves"] = {"Precision–Recall": (confidences, mean_precision),
                         "Confidence–F1": (confidences, f1_curve.mean(0))}
     if detailed:
         types = sorted({classes[int(i)]["code"] for i in ids if i in defects})
