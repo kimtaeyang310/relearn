@@ -1,0 +1,2 @@
+# Provisional CSV adapter environment pending the official MCDD release.
+-r common.txt

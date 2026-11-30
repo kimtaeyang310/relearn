@@ -11,7 +11,7 @@ PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd -- "$PROJECT_ROOT"
 export PYTHONIOENCODING=utf-8 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 
-models=(hvq_trans dinomaly_small u_cat rtdetrv2_s yolo11s ecf_yolov7_tiny)
+models=(hvq_trans dinomaly_small mcdd rtdetrv2_s yolo11s ecf_yolov7_tiny)
 if [[ $# -gt 1 ]]; then
   echo '사용법: bash project/scripts/verify_ubuntu.sh [모델 식별자]' >&2
   exit 2

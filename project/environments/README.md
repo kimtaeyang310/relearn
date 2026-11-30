@@ -9,7 +9,7 @@ Torch·torchvision 버전은 project/configs/models.json에서 명시합니다.
 |---|---|---|
 | hvq_trans | 1.11.0 / 0.12.0 | 공식 버전 계열 유지, CPU wheel로 로더 검증 |
 | dinomaly_small | 1.12.0 / 0.13.0 | 공식 버전 계열 유지, Python 3.10용 수치 라이브러리 조정 |
-| u_cat | 2.5.1 / 0.20.1 | 공식 의존성 미확인, 임시 어댑터 환경 |
+| mcdd | 2.5.1 / 0.20.1 | 공식 의존성 미확인, 임시 어댑터 환경 |
 | rtdetrv2_s | 2.5.1 / 0.20.1 | 공식 torch>=2.0.1 요구 범위에서 고정 |
 | yolo11s | 2.5.1 / 0.20.1 | Ultralytics 8.3.40, 공통 환경과 독립 |
 | ecf_yolov7_tiny | 1.11.0 / 0.12.0 | 공식 tested Torch 1.11 계열, Python 3.10으로 조정 |

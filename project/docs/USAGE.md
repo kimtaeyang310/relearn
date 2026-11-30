@@ -8,7 +8,7 @@
 |---|---|---|---|
 | HVQ-Trans | `.venvs/hvq_trans` | 이미지·마스크·품목 ID dict | 공식 모델의 448 입력·30품목 변경 필요 |
 | Dinomaly-Small | `.venvs/dinomaly_small` | 공식 Real-IAD train/eval tuple | Small 인코더·공통 입력 레시피 연결 예정 |
-| U-CAT | `.venvs/u_cat` | 공통 dict, 임시 계약 | 공식 소스·의존성 확인 전 후보 |
+| MCDD | `.venvs/mcdd` | 공통 이미지·마스크 dict | 공식 학습 코드·의존성 공개 대기 |
 | RT-DETRv2-S | `.venvs/rtdetrv2_s` | 이미지 + normalized cxcywh target | v2 공식 구현 기준, Trainer 연결 예정 |
 | YOLO11s | `.venvs/yolo11s` | Ultralytics 학습 batch dict | Custom Trainer 연결 예정 |
 | ECF-YOLOv7-tiny | `.venvs/ecf_yolov7_tiny` | YOLOv7 이미지·라벨 tuple | 공식 구현 확보, 선정 검증·Trainer 연결 예정 |
@@ -94,7 +94,7 @@ loader.dataset.set_epoch(1)
 AD Train은 **정상 제품**의 정상 시점만 사용합니다. 불량 제품의 정상 시점을 정상 학습 데이터에 섞지 않습니다.
 Validation/Test 분할은 계열에 관계없이 같습니다. UNKNOWN은 검토 전 학습·평가에서 오류로 처리합니다.
 
-검출 3종 및 품목 ID가 필요한 HVQ-Trans/U-CAT은 팀이 검증한 클래스 사전을 요구합니다.
+HVQ-Trans는 품목 ID 매핑이 필요합니다. 검출 모델은 팀이 검증한 클래스 사전을 사용합니다.
 `project/configs/class_map.example.json`은 빈 템플릿이며 실제 141개 클래스 ID를 임의로 생성하지 않습니다.
 정상 이미지에는 검증된 제품 ROI 또는 명시적인 정상 객체 annotations가 필요합니다.
 

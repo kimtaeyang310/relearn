@@ -18,3 +18,101 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[dependency-groups]
+common = [
+    "setuptools==75.6.0",
+    "wheel==0.45.1",
+    "numpy==1.23.5",
+    "Pillow==10.4.0",
+    "scipy==1.10.1",
+    "pytest==8.3.4",
+]
+hvq_trans = [
+    { include-group = "common" },
+    "torch==1.11.0+cpu",
+    "torchvision==0.12.0+cpu",
+    "opencv-python==4.8.1.78",
+    "pandas==2.0.3",
+    "einops==0.4.1",
+    "PyYAML==6.0.2",
+    "scikit-learn==1.3.2",
+    "tensorboardX==1.8",
+    "tabulate==0.8.10",
+    "lmdb==1.5.1",
+    "protobuf==3.20.3",
+]
+dinomaly_small = [
+    { include-group = "common" },
+    "torch==1.12.0+cpu",
+    "torchvision==0.13.0+cpu",
+    "matplotlib==3.7.5",
+    "opencv-python-headless==4.8.1.78",
+    "pandas==1.5.3",
+    "scikit-image==0.21.0",
+    "scikit-learn==1.3.2",
+    "tabulate==0.9.0",
+    "tqdm==4.66.6",
+    "ptflops==0.7.3",
+    "timm==0.9.12",
+]
+mcdd = [
+    { include-group = "common" },
+    "torch==2.5.1+cpu",
+    "torchvision==0.20.1+cpu",
+]
+rtdetrv2_s = [
+    { include-group = "common" },
+    "torch==2.5.1+cpu",
+    "torchvision==0.20.1+cpu",
+    "faster-coco-eval==1.6.7",
+    "PyYAML==6.0.2",
+    "tensorboard==2.18.0",
+    "packaging==24.2",
+    "pycocotools==2.0.8",
+]
+yolo11s = [
+    { include-group = "common" },
+    "torch==2.5.1+cpu",
+    "torchvision==0.20.1+cpu",
+    "ultralytics==8.3.40",
+    "opencv-python==4.8.1.78",
+]
+ecf_yolov7_tiny = [
+    { include-group = "common" },
+    "torch==1.11.0+cpu",
+    "torchvision==0.12.0+cpu",
+    "matplotlib==3.7.5",
+    "opencv-python==4.8.1.78",
+    "PyYAML==6.0.2",
+    "requests==2.32.3",
+    "tqdm==4.66.6",
+    "protobuf==3.20.3",
+    "tensorboard==2.18.0",
+    "pandas==1.5.3",
+    "seaborn==0.12.2",
+    "psutil==6.1.0",
+    "thop==0.1.1.post2209072238",
+]
+
+[tool.uv]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64' and python_version == '3.10'"]
+conflicts = [
+    [
+        { group = "hvq_trans" },
+        { group = "dinomaly_small" },
+        { group = "mcdd" },
+        { group = "rtdetrv2_s" },
+        { group = "yolo11s" },
+        { group = "ecf_yolov7_tiny" },
+    ],
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
